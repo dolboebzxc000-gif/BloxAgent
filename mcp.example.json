@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "bloxagent": {
+      "command": "python",
+      "args": [
+        "C:\\Users\\you\\BloxAgent\\agent\\run_mcp.py"
+      ],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}

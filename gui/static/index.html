@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BloxAgent — AI executor bridge</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230b0e17'/%3E%3Cpath d='M9 23V9h7a4 4 0 0 1 0 8H9m0 0h7a4 4 0 0 1 0 6H9' fill='none' stroke='url(%23g)' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="40" y2="40">
+            <stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+        <rect x="1.5" y="1.5" width="37" height="37" rx="11" stroke="url(#lg)" stroke-opacity=".55" stroke-width="1.5"/>
+        <path d="M12 29V11h8.5a5 5 0 0 1 0 10H12m0 0h9a4.5 4.5 0 0 1 0 8H12" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-name">BLOX<span class="slash">//</span>AGENT</div>
+        <div class="brand-sub">ai executor bridge</div>
+      </div>
+    </div>
+    <div class="status-pill" id="statusPill" title="состояние подключения"><span class="dot"></span><span id="statusText">OFFLINE</span></div>
+    <div class="spacer"></div>
+    <label class="client-pick"><span>CLIENT</span>
+      <select id="clientSelect" title="процесс для инжекта"><option value="">auto-detect</option></select>
+    </label>
+    <label class="client-pick"><span>METHOD</span>
+      <select id="methodSelect" title="метод инжекта">
+        <option value="map-inline" selected>map-inline</option>
+        <option value="manual">manual</option>
+        <option value="map-hijack">map-hijack</option>
+        <option value="crt">crt</option>
+        <option value="apc">apc</option>
+        <option value="hijack">hijack</option>
+      </select>
+    </label>
+    <button class="btn primary" id="btnInject"><span>⚡</span> Inject</button>
+    <button class="btn ghost" id="btnDetach" disabled>Detach</button>
+  </header>
+
+  <div class="offline-banner hidden" id="offlineBanner">
+    <span id="offlineText">сервер недоступен</span>
+    <button class="mini" id="btnRetry">Повторить</button>
+  </div>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="panel-head"><span>CLIENTS</span><button class="mini" id="btnRefresh" title="обновить (F5)">↻</button></div>
+        <div class="client-list" id="clientList"></div>
+      </section>
+      <section class="panel grow">
+        <div class="panel-head"><span>SCRIPTS</span><button class="mini" id="btnNew" title="новый скрипт (Ctrl+N)">+</button></div>
+        <div class="script-list" id="scriptList"></div>
+      </section>
+    </aside>
+
+    <section class="editor-pane">
+      <div class="tabs">
+        <div class="tab" id="tabName">main.luau</div>
+        <span class="dirty" id="dirtyMark">● unsaved</span>
+        <div class="tab-spacer"></div>
+        <button class="mini" id="btnRename" title="переименовать">Rename</button>
+        <button class="mini danger" id="btnDelete" title="удалить">Delete</button>
+        <button class="mini" id="btnSave" title="сохранить (Ctrl+S)">Save</button>
+      </div>
+      <div class="editor-wrap">
+        <pre class="gutter" id="gutter">1</pre>
+        <textarea id="editor" spellcheck="false" wrap="off" title="Ctrl+Enter — выполнить, Ctrl+S — сохранить, Tab — отступ"></textarea>
+      </div>
+      <div class="editor-actions">
+        <button class="btn run" id="btnRun" disabled>▶ Execute <kbd>Ctrl+Enter</kbd></button>
+        <button class="btn ghost" id="btnClear">Clear console</button>
+        <span class="hint" id="execHint">attached: no</span>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <section class="panel">
+        <div class="panel-head"><span>EXECUTOR</span><span class="badge" id="execBadge">—</span></div>
+        <dl class="kv">
+          <dt>state</dt><dd id="execState">—</dd>
+          <dt>reason</dt><dd id="execReason">—</dd>
+          <dt>missing</dt><dd id="execMissing">—</dd>
+          <dt>offsets</dt><dd id="execOffsets">—</dd>
+          <dt>source</dt><dd id="execStateSource">—</dd>
+          <dt>cands</dt><dd id="execCandidates">—</dd>
+          <dt>passes</dt><dd id="execPasses">—</dd>
+        </dl>
+        <div class="exec-hint" id="execExplain">нет подключения</div>
+        <button class="btn ghost wide" id="btnDiag">Diagnose</button>
+        <div class="diag-list" id="execDiag"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span>GAME</span></div>
+        <dl class="kv">
+          <dt>module</dt><dd id="gameModule">—</dd>
+          <dt>base</dt><dd id="gameBase">—</dd>
+          <dt>pid</dt><dd id="gamePid">—</dd>
+          <dt>uptime</dt><dd id="gameUptime">—</dd>
+          <dt>method</dt><dd id="gameMethod">—</dd>
+          <dt>note</dt><dd id="gameNote">—</dd>
+        </dl>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span>TOOLS</span></div>
+        <button class="btn ghost wide" id="btnOpenScripts">Open scripts folder</button>
+      </section>
+    </aside>
+  </main>
+
+  <section class="console-pane" id="consolePane">
+    <div class="console-head">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span>OUTPUT</span>
+      <span class="console-meta" id="consoleMeta">0 lines</span>
+      <div class="level-filters" id="levelFilters">
+        <button class="mini lvl-filter" data-level="print" title="print">print</button>
+        <button class="mini lvl-filter" data-level="warn" title="warn">warn</button>
+        <button class="mini lvl-filter" data-level="error" title="error">error</button>
+        <button class="mini lvl-filter" data-level="info" title="info">info</button>
+        <button class="mini lvl-filter" data-level="sys" title="результаты exec">sys</button>
+      </div>
+      <button class="mini hidden" id="btnScrollBottom" title="прокрутить вниз">↓</button>
+      <button class="mini" id="btnClearConsole" title="очистить консоль">clear</button>
+      <button class="mini" id="btnConsoleToggle" title="свернуть">−</button>
+    </div>
+    <div class="console-log" id="consoleLog"></div>
+  </section>
+
+  <footer class="statusbar">
+    <span id="sbLeft">bloxagent 1.0</span><span class="sep">|</span>
+    <span id="sbPath">…</span>
+    <span class="spacer"></span>
+    <span id="sbNet" class="net">online</span>
+    <span id="sbMock" class="mock hidden">MOCK</span>
+    <span id="sbClock">--:--:--</span>
+  </footer>
+</div>
+<div id="toasts" class="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

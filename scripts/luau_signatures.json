@@ -1,0 +1,105 @@
+{
+  "game_module": "RobloxPlayerBeta.exe",
+  "globals": { "lua_state_rva": "0x0" },
+  "signatures": [
+    {
+      "name": "luau_load",
+      "patterns": [
+        "48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 41 54 41 55 41 56 41 57 48 81 EC",
+        "40 55 53 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 ?? ?? ?? ??"
+      ],
+      "offset": 0,
+      "required": true,
+      "min_xrefs": 0,
+      "require_prologue": true
+    },
+    {
+      "name": "lua_newthread",
+      "patterns": [
+        "48 89 5C 24 ?? 57 48 83 EC 20 48 8B D9 E8",
+        "48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC 20 48 8B F1 E8"
+      ],
+      "offset": 0,
+      "required": true,
+      "min_xrefs": 0,
+      "require_prologue": true
+    },
+    {
+      "name": "lua_pcall",
+      "patterns": [
+        "48 89 5C 24 ?? 48 89 6C 24 ?? 56 57 41 56 48 83 EC 30 41 8B F1",
+        "48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC 30 41 8B F8 8B DA"
+      ],
+      "offset": 0,
+      "required": true,
+      "min_xrefs": 0,
+      "require_prologue": true
+    },
+    {
+      "name": "lua_getglobal",
+      "patterns": [
+        "4C 8B C2 BA EE D8 FF FF E9",
+        "48 8B D6 BA EE D8 FF FF E9"
+      ],
+      "offset": 0,
+      "required": false,
+      "min_xrefs": 1,
+      "require_prologue": false
+    },
+    {
+      "name": "lua_setglobal",
+      "patterns": [
+        "48 83 EC 28 4C 8B C2 BA EE D8 FF FF E8",
+        "48 83 EC 28 48 8B D6 BA EE D8 FF FF E8"
+      ],
+      "offset": 0,
+      "required": false,
+      "min_xrefs": 1,
+      "require_prologue": true
+    },
+    {
+      "name": "lua_pushcclosure",
+      "patterns": [
+        "45 85 C0 0F 85 ?? ?? ?? ?? 48 8B 41 ?? 48 89 10",
+        "41 83 F8 01 0F 85 ?? ?? ?? ?? 48 8B 41 ?? 48 89 50"
+      ],
+      "offset": 0,
+      "required": false,
+      "min_xrefs": 1,
+      "require_prologue": false
+    },
+    {
+      "name": "lua_tolstring",
+      "patterns": [
+        "83 78 08 05 0F 84 ?? ?? ?? ?? 48 8B 48 08",
+        "83 79 08 05 0F 84 ?? ?? ?? ?? 48 8B 49 08"
+      ],
+      "offset": 0,
+      "required": false,
+      "min_xrefs": 0,
+      "require_prologue": false
+    },
+    {
+      "name": "lua_gettop",
+      "patterns": [
+        "48 8B 41 ?? 48 2B 41 ?? 48 C1 F8 04 C3",
+        "48 8B 41 ?? 48 2B 41 ?? 48 C1 F8 04"
+      ],
+      "offset": 0,
+      "required": false,
+      "min_xrefs": 0,
+      "require_prologue": false
+    },
+    {
+      "name": "lua_settop",
+      "patterns": [
+        "85 D2 0F 88 ?? ?? ?? ?? 48 63 C2 48 C1 E0 04",
+        "85 D2 0F 89 ?? ?? ?? ?? 48 63 C2 48 C1 E0 04"
+      ],
+      "offset": 0,
+      "required": false,
+      "min_xrefs": 0,
+      "require_prologue": false
+    }
+  ]
+}
